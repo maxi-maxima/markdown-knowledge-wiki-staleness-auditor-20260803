@@ -12,15 +12,18 @@ Requires Python 3.9+. No third-party packages.
 ```bash
 python markdown-knowledge-wiki-staleness-auditor-20260803.py --help
 python markdown-knowledge-wiki-staleness-auditor-20260803.py examples/wiki --json
+python markdown-knowledge-wiki-staleness-auditor-20260803.py examples/wiki --mermaid
 python self_check.py
 ```
+
+Use `--mermaid` to render a local-link graph that can be pasted into GitHub
+Markdown for wiki maintenance planning.
 
 ## Example
 See `examples/` for input files and expected output.
 
 ## Roadmap
 - Frontmatter owner checks
-- Mermaid graph output
 - MCP resource manifest export
 
 ## License
