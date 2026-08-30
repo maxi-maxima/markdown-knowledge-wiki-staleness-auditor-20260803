@@ -16,11 +16,28 @@ def node_id(label):
     return 'n' + re.sub(r'[^A-Za-z0-9_]', '_', label)
 
 
-def audit(root, stale_days):
+def frontmatter_owners(text):
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != '---':
+        return []
+    owners = []
+    for line in lines[1:]:
+        if line.strip() == '---':
+            break
+        key, sep, value = line.partition(':')
+        if not sep or key.strip().lower() not in {'owner', 'owners'}:
+            continue
+        value = value.strip().strip('[]')
+        owners.extend(part.strip().strip('\'"') for part in value.split(',') if part.strip())
+    return owners
+
+
+def audit(root, stale_days, require_owner=False):
     now = datetime.datetime.now().timestamp()
     broken = []
     stale = []
     links = []
+    missing_owners = []
     files = 0
     for dp, _, fs in os.walk(root):
         for f in fs:
@@ -33,6 +50,8 @@ def audit(root, stale_days):
             if age > stale_days:
                 stale.append({'file': p, 'age_days': round(age, 1)})
             txt = open(p, encoding='utf-8').read()
+            if require_owner and not frontmatter_owners(txt):
+                missing_owners.append({'file': p})
             for m in LINK.finditer(txt):
                 target = m.group(1).split('#')[0]
                 if target and not target.startswith(REMOTE_PREFIXES):
@@ -46,8 +65,9 @@ def audit(root, stale_days):
         'markdown_files': files,
         'broken_local_links': broken,
         'stale_pages': stale,
+        'missing_owners': missing_owners,
         'local_links': links,
-        'score': max(0, 100 - 10 * len(broken) - 2 * len(stale)),
+        'score': max(0, 100 - 10 * len(broken) - 2 * len(stale) - 5 * len(missing_owners)),
     }
 
 
@@ -70,18 +90,19 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description='Audit a local Markdown knowledge wiki for broken local links and stale pages.')
     ap.add_argument('root')
     ap.add_argument('--stale-days', type=int, default=90)
+    ap.add_argument('--require-owner', action='store_true', help='Require owner or owners frontmatter on every Markdown page.')
     group = ap.add_mutually_exclusive_group()
     group.add_argument('--json', action='store_true')
     group.add_argument('--mermaid', action='store_true', help='Print a Mermaid graph of local wiki links.')
     ns = ap.parse_args(argv)
-    out = audit(ns.root, ns.stale_days)
+    out = audit(ns.root, ns.stale_days, ns.require_owner)
     if ns.json:
         print(json.dumps(out, indent=2))
     elif ns.mermaid:
         print(render_mermaid(out))
     else:
-        print(f"score={out['score']} broken={len(out['broken_local_links'])} stale={len(out['stale_pages'])}")
-    return 1 if out['broken_local_links'] else 0
+        print(f"score={out['score']} broken={len(out['broken_local_links'])} stale={len(out['stale_pages'])} owners_missing={len(out['missing_owners'])}")
+    return 1 if out['broken_local_links'] or out['missing_owners'] else 0
 
 
 if __name__ == '__main__':

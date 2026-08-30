@@ -13,17 +13,19 @@ Requires Python 3.9+. No third-party packages.
 python markdown-knowledge-wiki-staleness-auditor-20260803.py --help
 python markdown-knowledge-wiki-staleness-auditor-20260803.py examples/wiki --json
 python markdown-knowledge-wiki-staleness-auditor-20260803.py examples/wiki --mermaid
+python markdown-knowledge-wiki-staleness-auditor-20260803.py examples/wiki --require-owner --json
 python self_check.py
 ```
 
 Use `--mermaid` to render a local-link graph that can be pasted into GitHub
 Markdown for wiki maintenance planning.
+Use `--require-owner` to require `owner:` or `owners:` frontmatter on every
+Markdown page and include `missing_owners` in JSON output.
 
 ## Example
 See `examples/` for input files and expected output.
 
 ## Roadmap
-- Frontmatter owner checks
 - MCP resource manifest export
 
 ## License

@@ -12,15 +12,17 @@ LLM 知识库常由 Markdown 组成，断链和过期页面会悄悄降低检索
 ```bash
 python *.py --help
 python markdown-knowledge-wiki-staleness-auditor-20260803.py examples/wiki --json
+python markdown-knowledge-wiki-staleness-auditor-20260803.py examples/wiki --mermaid
+python markdown-knowledge-wiki-staleness-auditor-20260803.py examples/wiki --require-owner --json
 python self_check.py
 ```
+
+使用 `--mermaid` 可以输出可粘贴到 GitHub Markdown 的本地链接图。使用 `--require-owner` 可以要求每个 Markdown 页面包含 `owner:` 或 `owners:` frontmatter，并在 JSON 中输出 `missing_owners`。
 
 ## 示例
 查看 `examples/` 中的输入文件和期望输出。
 
 ## 路线图
-- Frontmatter 负责人检查
-- Mermaid 图输出
 - MCP resource manifest 导出
 
 ## 许可证
