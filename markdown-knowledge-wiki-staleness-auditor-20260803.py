@@ -34,6 +34,7 @@ def frontmatter_owners(text):
 
 def audit(root, stale_days, require_owner=False):
     now = datetime.datetime.now().timestamp()
+    root_real = os.path.normcase(os.path.realpath(root))
     broken = []
     stale = []
     links = []
@@ -57,7 +58,12 @@ def audit(root, stale_days, require_owner=False):
                 if target and not target.startswith(REMOTE_PREFIXES):
                     q = os.path.normpath(os.path.join(dp, target))
                     target_rel = rel(root, q)
-                    exists = os.path.exists(q)
+                    try:
+                        target_real = os.path.normcase(os.path.realpath(q))
+                        inside_root = os.path.commonpath((root_real, target_real)) == root_real
+                        exists = inside_root and os.path.exists(target_real)
+                    except (OSError, ValueError):
+                        exists = False
                     links.append({'source': source, 'target': target_rel, 'exists': exists})
                     if not exists:
                         broken.append({'file': p, 'target': target})

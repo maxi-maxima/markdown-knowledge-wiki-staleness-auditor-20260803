@@ -19,6 +19,8 @@ python self_check.py
 
 使用 `--mermaid` 可以输出可粘贴到 GitHub Markdown 的本地链接图。使用 `--require-owner` 可以要求每个 Markdown 页面包含 `owner:` 或 `owners:` frontmatter，并在 JSON 中输出 `missing_owners`。
 
+通过 `..` 或符号链接逃出审计根目录的本地链接会按断链处理，即使外部文件真实存在。
+
 ## 示例
 查看 `examples/` 中的输入文件和期望输出。
 

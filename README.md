@@ -22,6 +22,9 @@ Markdown for wiki maintenance planning.
 Use `--require-owner` to require `owner:` or `owners:` frontmatter on every
 Markdown page and include `missing_owners` in JSON output.
 
+Local links that escape the audited root through `..` or a symlink are treated
+as broken, even when the outside file exists.
+
 ## Example
 See `examples/` for input files and expected output.
 
