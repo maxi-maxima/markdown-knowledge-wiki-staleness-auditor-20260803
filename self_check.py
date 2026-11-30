@@ -4,13 +4,13 @@ import sys
 import tempfile
 from pathlib import Path
 
-r=subprocess.run([sys.executable,'markdown-knowledge-wiki-staleness-auditor-20260803.py','examples/wiki','--json'],capture_output=True,text=True)
+r=subprocess.run([sys.executable,'markdown-knowledge-wiki-staleness-auditor-20260803.py','examples/wiki','--stale-days','36500','--json'],capture_output=True,text=True)
 assert r.returncode==1
 data=json.loads(r.stdout); assert len(data['broken_local_links'])==1
-r=subprocess.run([sys.executable,'markdown-knowledge-wiki-staleness-auditor-20260803.py','examples/wiki','--mermaid'],capture_output=True,text=True)
+r=subprocess.run([sys.executable,'markdown-knowledge-wiki-staleness-auditor-20260803.py','examples/wiki','--stale-days','36500','--mermaid'],capture_output=True,text=True)
 assert r.returncode==1
 assert 'graph TD' in r.stdout and 'missing.md' in r.stdout
-r=subprocess.run([sys.executable,'markdown-knowledge-wiki-staleness-auditor-20260803.py','examples/wiki','--require-owner','--json'],capture_output=True,text=True)
+r=subprocess.run([sys.executable,'markdown-knowledge-wiki-staleness-auditor-20260803.py','examples/wiki','--stale-days','36500','--require-owner','--json'],capture_output=True,text=True)
 assert r.returncode==1
 data=json.loads(r.stdout); assert data['missing_owners'][0]['file'].endswith('index.md')
 assert data['score'] == 85
