@@ -25,8 +25,20 @@ Markdown page and include `missing_owners` in JSON output.
 Local links that escape the audited root through `..` or a symlink are treated
 as broken, even when the outside file exists.
 
-## Example
-See `examples/` for input files and expected output.
+## Use the exit code in CI
+
+Pass a directory of UTF-8 Markdown files as the first argument.
+
+| Exit | Meaning |
+| --- | --- |
+| `0` | Scan completed with no broken links or required owners missing. Stale pages alone lower the score. |
+| `1` | Scan completed with findings. Read the report on standard output. |
+| `2` | Invalid arguments or incomplete scan. Read the diagnostic on standard error. No report is written. |
+
+The sample wiki links to `missing.md`, so the example audits exit with `1`.
+A missing directory, a file passed as the root, an unreadable directory or
+a page with invalid UTF-8 stops the audit with `2`. An existing empty directory
+still produces a report with `markdown_files` set to `0`.
 
 ## Roadmap
 - MCP resource manifest export
